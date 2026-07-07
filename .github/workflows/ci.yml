@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Java (required by PySpark)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run unit tests
+        run: pytest tests/ -v
+
+      - name: Run full pipeline on synthetic data
+        run: python run_pipeline.py --start 2025-01-01 --end 2025-02-28 --skip-quality-gate
+
+      - name: Verify lake output exists
+        run: |
+          test -d data/lake/daily_observations
+          test -d data/lake/monthly_aggregates
+          echo "Lake output verified."

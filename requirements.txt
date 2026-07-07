@@ -1,0 +1,9 @@
+pandas>=2.0
+numpy>=1.24
+pyarrow>=14.0
+pyspark>=3.5
+duckdb>=0.10
+pytest>=8.0
+
+# Optional, only needed for real ERA5 pulls via src/ingest.py:fetch_from_cds
+# cdsapi>=0.7

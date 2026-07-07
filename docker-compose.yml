@@ -1,0 +1,26 @@
+services:
+  airflow:
+    image: apache/airflow:2.10.4-python3.11
+    command: standalone
+    environment:
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      # Java + PySpark inside the Airflow image:
+      JAVA_HOME: /usr/lib/jvm/default-java
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./src:/opt/airflow/src
+      - ./data:/opt/airflow/data
+      - ./requirements.txt:/requirements.txt
+    ports:
+      - "8080:8080"
+    # Installs pyspark/pandas/duckdb into the Airflow container on startup.
+    # For a real deployment, bake these into a custom Dockerfile instead of
+    # installing at container start.
+    entrypoint: >
+      bash -c "
+      apt-get update -qq && apt-get install -y -qq default-jre-headless > /dev/null &&
+      pip install --no-cache-dir -q -r /requirements.txt &&
+      airflow standalone
+      "
